@@ -1,0 +1,26 @@
+# dbt finds this file because it sits in the project folder - nothing goes in ~/.dbt.
+# Pick a target with DBT_TARGET (or `dbt build --target sandbox`).
+personal_finance:
+  target: "{{ env_var('DBT_TARGET', 'local') }}"
+  outputs:
+    # Free, offline, zero setup: a DuckDB file next to the repo.
+    local:
+      type: duckdb
+      path: "{{ env_var('PFA_DUCKDB_PATH', '../warehouse/finance.duckdb') }}"
+      schema: pfa
+      threads: 4
+
+    # BigQuery sandbox: no card, no billing account. Authenticate once with
+    #   gcloud auth application-default login
+    sandbox:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID', 'set-GCP_PROJECT_ID-in-.env') }}"
+      dataset: pfa
+      location: "{{ env_var('BQ_LOCATION', 'europe-west2') }}"
+      threads: 4
+      priority: interactive
+      job_execution_timeout_seconds: 300
+      job_retries: 1
+      # Hard cap per query (1 GB) - a runaway query fails instead of eating the free tier.
+      maximum_bytes_billed: 1000000000

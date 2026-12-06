@@ -1,0 +1,229 @@
+version: 2
+
+# These descriptions double as the "semantic layer" for the Ask-your-money chat:
+# pfa/ai/text_to_sql.py reads this file to tell Gemini which tables and columns exist.
+
+models:
+  - name: dim_account
+    description: One row per bank account, with its owner and current balance.
+    columns:
+      - name: account_id
+        description: Account identifier.
+        data_tests: [unique, not_null]
+      - name: owner_name
+        description: Account holder's first name.
+      - name: account_type
+        description: current, joint or student.
+      - name: opening_balance
+        description: Balance at the start of the data, in GBP.
+      - name: current_balance
+        description: Balance after the most recent transaction, in GBP.
+      - name: last_transaction_date
+        description: Date of the most recent transaction (the "as of" date).
+
+  - name: dim_category
+    description: Spending and income categories.
+    columns:
+      - name: category
+        description: Category name, e.g. Groceries, Takeaways, Salary.
+        data_tests: [unique, not_null]
+      - name: category_group
+        description: Income, Essentials, Lifestyle, Other spending, Tax or Transfers.
+      - name: is_spending
+        description: True if money out in this category counts as spending.
+      - name: is_essential
+        description: True for essentials such as housing, bills, groceries and transport.
+
+  - name: dim_merchant
+    description: One row per merchant, with lifetime totals.
+    columns:
+      - name: merchant_id
+        data_tests: [unique, not_null]
+      - name: merchant_name
+        description: Clean merchant name, e.g. Tesco, Netflix.
+      - name: category
+        description: The merchant's category.
+      - name: first_seen_date
+        description: Date of the first transaction with this merchant.
+      - name: lifetime_spend
+        description: Total spend with this merchant in GBP (refunds netted off).
+
+  - name: dim_date
+    description: One row per calendar day in the data.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+      - name: month_start
+        description: First day of the month.
+      - name: week_start
+        description: Monday of the ISO week.
+      - name: is_weekend
+        description: True on Saturdays and Sundays.
+
+  - name: fct_transactions
+    description: >
+      One row per transaction - the core fact table. Money out has a negative
+      amount; spend_amount is positive for spending and negative for refunds.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        description: Account identifier.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id
+      - name: transaction_ts
+        description: Date and time of the transaction (UK local time).
+      - name: transaction_date
+        description: Date of the transaction.
+      - name: merchant_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_merchant')
+                field: merchant_id
+      - name: merchant_name
+        description: Clean merchant name, e.g. Tesco, Deliveroo, Netflix.
+      - name: category
+        description: Category, e.g. Groceries, Takeaways, Subscriptions, Salary.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_category')
+                field: category
+      - name: category_group
+        description: Income, Essentials, Lifestyle, Other spending, Tax or Transfers.
+      - name: is_spending
+        description: True if this transaction counts towards spending.
+      - name: category_source
+        description: How the category was decided - rule, llm or none.
+      - name: direction
+        description: in (money received) or out (money paid).
+      - name: amount
+        description: Signed amount in GBP. Negative = money out.
+      - name: abs_amount
+        description: Amount without sign, in GBP.
+      - name: spend_amount
+        description: Spending in GBP (positive), refunds negative, 0 for income and transfers.
+      - name: is_recurring_payment
+        description: True for payments to a detected recurring payee (rent, bills, subscriptions).
+      - name: transaction_type
+        description: CARD_PAYMENT, DIRECT_DEBIT, STANDING_ORDER, BACS_CREDIT, ATM and so on.
+      - name: balance_after
+        description: Account balance straight after this transaction, in GBP.
+
+  - name: fct_daily_balance
+    description: Closing balance and money in/out for every account on every day.
+    columns:
+      - name: daily_balance_id
+        data_tests: [unique, not_null]
+      - name: account_id
+      - name: date_day
+        description: The day.
+      - name: money_in
+        description: Total money received that day, GBP.
+      - name: money_out
+        description: Total money paid out that day, GBP.
+      - name: spend_amount
+        description: Spending that day, GBP.
+      - name: closing_balance
+        description: Balance at the end of the day, GBP.
+
+  - name: fct_weekly_spend
+    description: Spending per account per ISO week, zero-filled. The forecasting series.
+    columns:
+      - name: weekly_spend_id
+        data_tests: [unique, not_null]
+      - name: account_id
+      - name: week_start
+        description: Monday of the week.
+      - name: weekly_spend
+        description: Spending that week, GBP.
+      - name: discretionary_spend
+        description: Spending that week excluding recurring payments, GBP. The forecast target.
+      - name: is_complete_week
+        description: False for the partial first and last weeks of the data.
+
+  - name: fct_monthly_spend
+    description: Spending per account, month and category.
+    columns:
+      - name: monthly_spend_id
+        data_tests: [unique, not_null]
+      - name: account_id
+      - name: month_start
+        description: First day of the month.
+      - name: category
+        description: Spending category.
+      - name: spend_amount
+        description: Spending in the month for this category, GBP.
+      - name: transaction_count
+        description: Number of transactions.
+
+  - name: fct_recurring_payments
+    description: >
+      Recurring payments (bills, subscriptions, standing orders) detected from
+      payment history, one row per account and merchant.
+    columns:
+      - name: recurring_id
+        data_tests: [unique, not_null]
+      - name: account_id
+      - name: merchant_name
+        description: Who is paid.
+      - name: category
+        description: Category of the payment.
+      - name: cadence
+        description: weekly, four_weekly or monthly.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["weekly", "four_weekly", "monthly"]
+      - name: latest_amount
+        description: Most recent payment amount, GBP.
+      - name: previous_amount
+        description: The payment before that, GBP.
+      - name: annualised_cost
+        description: latest_amount scaled to a year, GBP.
+      - name: next_expected_date
+        description: Estimated date of the next payment.
+      - name: is_active
+        description: True if it has been paid recently.
+
+  - name: fct_anomaly_flags
+    description: >
+      Transactions flagged by the anomaly rules, one row per transaction and rule,
+      with a plain-English reason.
+    columns:
+      - name: flag_id
+        data_tests: [unique, not_null]
+      - name: transaction_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_transactions')
+                field: transaction_id
+      - name: account_id
+      - name: transaction_date
+        description: Date of the flagged transaction.
+      - name: merchant_name
+      - name: amount
+        description: Transaction amount without sign, GBP.
+      - name: anomaly_type
+        description: >
+          duplicate_charge, recurring_price_change, new_subscription,
+          unusual_large_spend or suspicious_card_spend.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["duplicate_charge", "recurring_price_change", "new_subscription",
+                         "unusual_large_spend", "suspicious_card_spend"]
+      - name: severity
+        description: high, medium or low.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["high", "medium", "low"]
+      - name: reason
+        description: Plain-English explanation of why it was flagged.

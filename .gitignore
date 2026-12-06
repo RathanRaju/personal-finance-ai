@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Secrets - never commit keys
+.env
+.streamlit/secrets.toml
+*.json.key
+*service-account*.json
+
+# Generated data and local warehouse (rebuild with `uv run pfa pipeline`)
+data/
+warehouse/
+!app/demo_data/
+
+# Real bank exports must never be committed, even by accident
+*statement*.csv
+*export*.csv
+real_data/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+logs/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

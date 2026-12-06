@@ -1,0 +1,123 @@
+pattern,merchant_name,category
+SALARY,Salary,Salary
+WAGES,Wages,Salary
+HMRC CHILD BENEFIT,HMRC Child Benefit,Benefits
+STUDENT LOANS,Student Loans Company,Student finance
+NATIONWIDE,Nationwide,Housing
+CITY COUNCIL,Council tax,Council tax
+COUNCIL TAX,Council tax,Council tax
+OCTOPUS ENERGY,Octopus Energy,Utilities
+BRITISH GAS,British Gas,Utilities
+EDF ENERGY,EDF Energy,Utilities
+UNITED UTILITIES,United Utilities,Utilities
+YORKSHIRE WATER,Yorkshire Water,Utilities
+THAMES WATER,Thames Water,Utilities
+TV LICENCE,TV Licence,Utilities
+VIRGIN MEDIA,Virgin Media,Broadband & mobile
+BT GROUP,BT,Broadband & mobile
+HYPEROPTIC,Hyperoptic,Broadband & mobile
+GIFFGAFF,giffgaff,Broadband & mobile
+EE LIMITED,EE,Broadband & mobile
+VODAFONE,Vodafone,Broadband & mobile
+VOXI,VOXI,Broadband & mobile
+THREE UK,Three,Broadband & mobile
+ADMIRAL,Admiral,Insurance
+LEGAL GENERAL,Legal & General,Insurance
+ALDI,Aldi,Groceries
+LIDL,Lidl,Groceries
+TESCO,Tesco,Groceries
+SAINSBURYS,Sainsbury's,Groceries
+ASDA,Asda,Groceries
+MORRISONS,Morrisons,Groceries
+CO OP,Co-op,Groceries
+WAITROSE,Waitrose,Groceries
+SIMPLY FOOD,M&S Food,Groceries
+PRET A MANGER,Pret A Manger,Eating out
+COSTA COFFEE,Costa Coffee,Eating out
+CAFFE NERO,Caffe Nero,Eating out
+GREGGS,Greggs,Eating out
+LEON,Leon,Eating out
+ITSU,itsu,Eating out
+GAILS,GAIL's Bakery,Eating out
+BLACK SHEEP COFFEE,Black Sheep Coffee,Eating out
+NANDOS,Nando's,Eating out
+WAGAMAMA,wagamama,Eating out
+PIZZA EXPRESS,PizzaExpress,Eating out
+TOBY CARVERY,Toby Carvery,Eating out
+WETHERSPOON,Wetherspoon,Eating out
+DELIVEROO,Deliveroo,Takeaways
+JUST EAT,Just Eat,Takeaways
+UBER EATS,Uber Eats,Takeaways
+DOMINOS,Domino's,Takeaways
+TFL,TfL,Transport
+METROLINK,Metrolink,Transport
+NORTHERN TRAINS,Northern Trains,Transport
+TRAINLINE,Trainline,Transport
+FIRST BUS,First Bus,Transport
+UBER,Uber,Transport
+LIME,Lime,Transport
+SHELL,Shell,Transport
+BP,BP,Transport
+ESSO,Esso,Transport
+TESCO PFS,Tesco Petrol,Transport
+NCP,NCP,Transport
+RINGGO,RingGo,Transport
+BLACK HORSE,Black Horse,Transport
+KWIK FIT,Kwik Fit,Transport
+NETFLIX,Netflix,Subscriptions
+SPOTIFY,Spotify,Subscriptions
+DISNEY PLUS,Disney+,Subscriptions
+AMAZON PRIME,Amazon Prime,Subscriptions
+AUDIBLE,Audible,Subscriptions
+PARAMOUNT PLUS,Paramount+,Subscriptions
+DUOLINGO,Duolingo,Subscriptions
+YOUTUBE PREMIUM,YouTube Premium,Subscriptions
+MASTERCLASS,MasterClass,Subscriptions
+ADOBE,Adobe,Work expenses
+FIGMA,Figma,Work expenses
+NOTION LABS,Notion,Work expenses
+GOOGLE WORKSPACE,Google Workspace,Work expenses
+AMAZON,Amazon,Shopping
+AMZN MKTP,Amazon,Shopping
+PRIMARK,Primark,Shopping
+UNIQLO,Uniqlo,Shopping
+NEXT RETAIL,Next,Shopping
+ASOS,ASOS,Shopping
+H M,H&M,Shopping
+COS,COS,Shopping
+ARKET,Arket,Shopping
+MATALAN,Matalan,Shopping
+IKEA,IKEA,Shopping
+B M RETAIL,B&M,Shopping
+JOHN LEWIS,John Lewis,Shopping
+CURRYS,Currys,Shopping
+APPLE STORE,Apple Store,Shopping
+SMYTHS,Smyths Toys,Shopping
+WATERSTONES,Waterstones,Shopping
+PUREGYM,PureGym,Health & fitness
+GYM GROUP,The Gym Group,Health & fitness
+BOOTS,Boots,Personal care
+SUPERDRUG,Superdrug,Personal care
+ODEON,ODEON,Entertainment
+VUE,Vue,Entertainment
+CURZON,Curzon,Entertainment
+TICKETMASTER,Ticketmaster,Entertainment
+ATG TICKETS,ATG Tickets,Entertainment
+STEAMGAMES,Steam,Entertainment
+CHESTER ZOO,Chester Zoo,Entertainment
+NATIONAL TRUST,National Trust,Entertainment
+EASYJET,easyJet,Travel
+RYANAIR,Ryanair,Travel
+BOOKING COM,Booking.com,Travel
+AIRBNB,Airbnb,Travel
+JET HOLIDAYS,Jet2holidays,Travel
+EUROSTAR,Eurostar,Travel
+BRITISH RED CROSS,British Red Cross,Charity & gifts
+ATM WITHDRAWAL,Cash withdrawal,Cash
+HMRC SELF ASSESSMENT,HMRC Self Assessment,Taxes
+TRANSFER TO SAVINGS,Savings,Transfers
+TRANSFER TO PENSION,Pension,Transfers
+TRANSFER TO TAX POT,Tax pot,Transfers
+TRANSFER FROM TAX POT,Tax pot,Transfers
+TRANSFER TO,Transfer out,Transfers
+TRANSFER FROM,Transfer in,Transfers

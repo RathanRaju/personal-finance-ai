@@ -1,0 +1,48 @@
+name: CI
+
+# Free for public repos. Runs the whole pipeline on DuckDB, so every push proves the
+# generator, dbt models + tests, evaluation and app all still work - no cloud needed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Full pipeline (generate -> load -> dbt build -> evaluate -> snapshot)
+        run: uv run pfa pipeline --with-ml
+
+      - name: Unit tests
+        run: uv run pytest -q
+
+      - name: App smoke test
+        run: |
+          uv run python - <<'EOF'
+          from streamlit.testing.v1 import AppTest
+          at = AppTest.from_file("app/streamlit_app.py", default_timeout=120).run()
+          assert not at.exception, at.exception
+          print("App rendered for", at.selectbox[0].value)
+          EOF
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: reports/

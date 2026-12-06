@@ -1,0 +1,28 @@
+category,category_group,is_spending,is_essential,description
+Salary,Income,false,false,Wages and salary
+Benefits,Income,false,false,State benefits such as Child Benefit
+Student finance,Income,false,false,Student loan instalments
+Freelance income,Income,false,false,Payments from clients
+Other income,Income,false,false,Any other money coming in
+Housing,Essentials,true,true,Rent and mortgage
+Council tax,Essentials,true,true,Council tax instalments
+Utilities,Essentials,true,true,"Energy, water and TV licence"
+Broadband & mobile,Essentials,true,true,Home broadband and mobile phone
+Insurance,Essentials,true,true,"Car, home and life insurance"
+Childcare & education,Essentials,true,true,"Nursery, school activities and courses"
+Groceries,Essentials,true,true,Supermarkets and food shops
+Transport,Essentials,true,true,"Public transport, taxis, fuel, parking and car finance"
+Eating out,Lifestyle,true,false,"Restaurants, cafes, coffee and bars"
+Takeaways,Lifestyle,true,false,Food delivery and takeaways
+Subscriptions,Lifestyle,true,false,"Streaming, music and app subscriptions"
+Shopping,Lifestyle,true,false,"Online and high-street shopping"
+Health & fitness,Lifestyle,true,false,Gyms and fitness
+Personal care,Lifestyle,true,false,"Pharmacy, beauty and haircuts"
+Entertainment,Lifestyle,true,false,"Cinema, events, games and days out"
+Travel,Lifestyle,true,false,"Flights, hotels and holidays"
+Work expenses,Other spending,true,false,"Software, coworking and accountant fees"
+Charity & gifts,Other spending,true,false,Donations and gifts
+Cash,Other spending,true,false,Cash withdrawals
+Uncategorised,Other spending,true,false,Not yet categorised by the rules or the LLM
+Taxes,Tax,false,false,Income tax and self assessment payments
+Transfers,Transfers,false,false,Moves between your own accounts and pots

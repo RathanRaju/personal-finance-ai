@@ -1,0 +1,85 @@
+# Evaluation set for Ask-your-money (`pfa eval-sql`).
+# Each reference_sql is written in DuckDB SQL with unqualified table names; the runner
+# guards it, qualifies it and translates it to BigQuery when needed. A question counts
+# as correct when the first numeric column of Gemini's result matches the reference
+# (within 1%). Grow this to ~30 questions, including ones that SHOULD be refused.
+
+questions:
+  - question: How much did I spend on takeaways in August 2026?
+    account_id: acc_priya_current
+    reference_sql: |
+      select sum(spend_amount) as takeaways_spend
+      from fct_monthly_spend
+      where account_id = 'acc_priya_current'
+        and category = 'Takeaways' and month_start = date '2026-08-01'
+
+  - question: What is my current balance?
+    account_id: acc_james_joint
+    reference_sql: |
+      select current_balance from dim_account where account_id = 'acc_james_joint'
+
+  - question: How much do my active subscriptions cost per year in total?
+    account_id: acc_priya_current
+    reference_sql: |
+      select sum(annualised_cost) as yearly_cost
+      from fct_recurring_payments
+      where account_id = 'acc_priya_current' and category = 'Subscriptions' and is_active
+
+  - question: On average, how much do I spend on groceries per month?
+    account_id: acc_james_joint
+    reference_sql: |
+      select avg(spend_amount) as avg_monthly_groceries
+      from fct_monthly_spend
+      where account_id = 'acc_james_joint' and category = 'Groceries'
+
+  - question: Which month in 2025 did I spend the most, and how much?
+    account_id: acc_tom_business
+    reference_sql: |
+      select month_start, sum(spend_amount) as total_spend
+      from fct_monthly_spend
+      where account_id = 'acc_tom_business' and extract(year from month_start) = 2025
+      group by month_start
+      order by total_spend desc
+      limit 1
+
+  - question: How many times did I order from Deliveroo in 2026?
+    account_id: acc_priya_current
+    reference_sql: |
+      select count(*) as orders
+      from fct_transactions
+      where account_id = 'acc_priya_current' and merchant_name = 'Deliveroo'
+        and direction = 'out' and extract(year from transaction_date) = 2026
+
+  - question: How much did I spend at Tesco in the last 30 days?
+    account_id: acc_priya_current
+    reference_sql: |
+      select sum(spend_amount) as tesco_spend
+      from fct_transactions
+      where account_id = 'acc_priya_current' and merchant_name = 'Tesco'
+        and transaction_date > date '2026-08-31'  -- last 30 days to 30 Sep
+
+  - question: What was my lowest end-of-day balance in 2026?
+    account_id: acc_aisha_student
+    reference_sql: |
+      select min(closing_balance) as lowest_balance
+      from fct_daily_balance
+      where account_id = 'acc_aisha_student' and extract(year from date_day) = 2026
+
+  - question: What was my biggest one-off purchase in the last 90 days (not a regular bill)?
+    account_id: acc_james_joint
+    reference_sql: |
+      select merchant_name, abs_amount
+      from fct_transactions
+      where account_id = 'acc_james_joint' and is_spending and direction = 'out'
+        and not is_recurring_payment
+        and transaction_date > date '2026-07-02'  -- last 90 days to 30 Sep
+      order by abs_amount desc
+      limit 1
+
+  - question: How much did I spend in total on eating out and takeaways last month?
+    account_id: acc_tom_business
+    reference_sql: |
+      select sum(spend_amount) as total
+      from fct_monthly_spend
+      where account_id = 'acc_tom_business'
+        and category in ('Eating out', 'Takeaways') and month_start = date '2026-09-01'

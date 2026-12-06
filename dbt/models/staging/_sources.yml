@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: bank
+    description: >
+      The bank export exactly as loaded by `pfa load` - no categories, messy
+      descriptions, signed amounts and the running balance the bank reports.
+      Ground-truth labels live in the separate `pfa_eval` dataset, which no dbt
+      model reads (they are only for scoring).
+    schema: pfa_raw
+    tables:
+      - name: accounts
+        description: One row per bank account.
+        columns:
+          - name: account_id
+            data_tests: [unique, not_null]
+      - name: transactions
+        description: One row per transaction, as exported by the bank.
+        columns:
+          - name: transaction_id
+            data_tests: [unique, not_null]
+          - name: account_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('bank', 'accounts')
+                    field: account_id
+          - name: amount
+            description: Signed amount in GBP. Negative = money out.
+            data_tests: [not_null]

@@ -1,0 +1,37 @@
+version: 2
+
+seeds:
+  - name: categories
+    description: The category list. Every category used anywhere must exist here.
+    columns:
+      - name: category
+        data_tests: [unique, not_null]
+
+  - name: merchant_rules
+    description: >
+      Hand-written merchant rules. `pattern` is matched as whole words against the
+      cleaned descriptor; the longest matching pattern wins.
+    columns:
+      - name: pattern
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('categories')
+                field: category
+
+  - name: merchant_llm_cache
+    description: >
+      Gemini's answers for merchants the rules don't cover, written by
+      `pfa categorise-merchants`. Committed to git so each merchant is only ever
+      classified (and paid for) once.
+    columns:
+      - name: merchant_key
+        data_tests: [unique]
+      - name: category
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('categories')
+                field: category

@@ -1,0 +1,44 @@
+name: personal_finance
+version: "0.1.0"
+config-version: 2
+profile: personal_finance
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # A merchant can't be called "new" until we've seen this many days of history.
+  warmup_days: 60
+  # Keep false in the BigQuery sandbox: its 60-day partition expiry would delete
+  # every partition older than 60 days the moment the table is built.
+  use_partitioning: false
+
+models:
+  personal_finance:
+    # Everything is a full rebuild. The sandbox blocks DML (MERGE/INSERT), so no
+    # incremental models; at this data size full rebuilds take seconds anyway.
+    +materialized: table
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+
+seeds:
+  personal_finance:
+    +schema: seeds
+    merchant_llm_cache:
+      +column_types:
+        merchant_key: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        merchant_name: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        category: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        confidence: "{{ 'float64' if target.type == 'bigquery' else 'double' }}"
+        model: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"
+        classified_at: "{{ 'string' if target.type == 'bigquery' else 'varchar' }}"

@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: stg_bank__transactions
+    description: Typed bank transactions with a normalised merchant key for matching.
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: merchant_key
+        description: >
+          Descriptor upper-cased with digits and punctuation removed, e.g.
+          "TESCO STORES 3021 LEEDS" becomes "TESCO STORES LEEDS". Rules and the
+          LLM cache both match on this key.
+        data_tests: [not_null]
+      - name: direction
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["in", "out"]
+      - name: account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_bank__accounts')
+                field: account_id
+
+  - name: stg_bank__accounts
+    description: One row per account, with its owner and opening balance.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]

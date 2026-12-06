@@ -1,0 +1,21 @@
+version: 2
+
+exposures:
+  - name: finance_assistant_app
+    label: Personal Finance AI Assistant (Streamlit)
+    type: application
+    maturity: low
+    url: https://share.streamlit.io
+    description: >
+      The Streamlit app: balance forecast, alerts, subscriptions, Gemini insights
+      and the Ask-your-money chat.
+    depends_on:
+      - ref('dim_account')
+      - ref('fct_transactions')
+      - ref('fct_daily_balance')
+      - ref('fct_weekly_spend')
+      - ref('fct_monthly_spend')
+      - ref('fct_recurring_payments')
+      - ref('fct_anomaly_flags')
+    owner:
+      name: Rathan
