@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import yaml
 
 from pfa.ai import categorise as categorise_module
@@ -98,3 +99,58 @@ def test_categorise_appends_only_valid_answers(snapshot_wh, tmp_path, monkeypatc
     assert keys[0] in cache.read_text() and "Bad" not in cache.read_text()
     # One kind of line ending only, or `dbt seed` on DuckDB can't read the file.
     assert b"\r" not in cache.read_bytes()
+
+
+def _quota_error(per_day: bool):
+    from google.genai import errors
+
+    quota = "GenerateRequestsPerDayPerProjectPerModel-FreeTier" if per_day else \
+        "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"
+    return errors.ClientError(429, {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED",
+                                              "message": f"Quota exceeded. quotaId: {quota}"}})
+
+
+def test_daily_quota_fails_fast_without_waiting(monkeypatch):
+    import time
+
+    from google import genai
+
+    from pfa.ai import llm
+    from pfa.ai.insights import InsightList
+
+    calls = []
+
+    class FakeModels:
+        def generate_content(self, **kwargs):
+            calls.append(kwargs)
+            raise _quota_error(per_day=True)
+
+    class FakeClient:
+        def __init__(self, api_key=None):
+            self.models = FakeModels()
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(genai, "Client", FakeClient)
+    monkeypatch.setattr(time, "sleep", lambda s: (_ for _ in ()).throw(AssertionError("slept")))
+    with pytest.raises(llm.QuotaExhausted, match="daily request limit"):
+        llm.generate_json("hi", InsightList, "system")
+    assert len(calls) == 1  # no pointless retries
+
+
+def test_eval_stops_at_daily_limit_and_scores_only_answered(snapshot_wh):
+    from pfa.ai.llm import QuotaExhausted
+
+    cases = yaml.safe_load(EVAL_FILE.read_text(encoding="utf-8"))["questions"]
+    lookup = {c["question"]: c["reference_sql"] for c in cases}
+    calls = []
+
+    def flaky(question, schema, system):
+        calls.append(question)
+        if len(calls) > 2:
+            raise QuotaExhausted("daily limit")
+        return SQLAnswer(sql=lookup[question], explanation="stub")
+
+    report = run_eval_set(snapshot_wh, llm=flaky)
+    assert report.startswith("Ask-your-money: **incomplete** - 2 of 2 answered")
+    assert "8 not run" in report
+    assert len(calls) == 3  # stopped asking once the quota ran out

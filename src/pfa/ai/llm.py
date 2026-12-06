@@ -24,6 +24,25 @@ class LLMUnavailable(RuntimeError):
     """No API key, or the API could not be reached."""
 
 
+class QuotaExhausted(LLMUnavailable):
+    """The free tier's daily request limit for this model is used up."""
+
+
+DAILY_LIMIT_MESSAGE = (
+    "Gemini's free-tier daily request limit for this model is used up. It resets at "
+    "midnight Pacific time (8am UK); until then the app uses its template wording.")
+
+
+def _short(exc: Exception) -> str:
+    message = getattr(exc, "message", None) or str(exc)
+    return " ".join(str(message).split())[:300]
+
+
+def _is_daily_limit(exc: Exception) -> bool:
+    text = str(exc)
+    return "PerDay" in text or "per day" in text.lower()
+
+
 def llm_available() -> bool:
     return bool(get_settings().gemini_api_key)
 
@@ -51,12 +70,15 @@ def generate_json(prompt: str, schema: type[T], system: str, temperature: float 
                 model=settings.gemini_model, contents=prompt, config=config)
             return schema.model_validate_json(response.text or "")
         except errors.ClientError as exc:  # 4xx: bad key, quota (429), bad model name
-            if getattr(exc, "code", None) == 429 and attempt < retries:
-                time.sleep(20 * (attempt + 1))  # free tier is rate limited per minute
-                last_error = exc
-                continue
-            raise LLMUnavailable(f"Gemini request failed: {exc}") from exc
+            if getattr(exc, "code", None) == 429:
+                if _is_daily_limit(exc):  # waiting seconds won't help - fail fast
+                    raise QuotaExhausted(DAILY_LIMIT_MESSAGE) from exc
+                if attempt < retries:  # per-minute limit: a short wait does help
+                    time.sleep(20 * (attempt + 1))
+                    last_error = exc
+                    continue
+            raise LLMUnavailable(f"Gemini request failed: {_short(exc)}") from exc
         except (errors.ServerError, ValidationError) as exc:
             last_error = exc
             time.sleep(2 * (attempt + 1))
-    raise LLMUnavailable(f"Gemini request failed after retries: {last_error}")
+    raise LLMUnavailable(f"Gemini request failed after retries: {_short(last_error)}")

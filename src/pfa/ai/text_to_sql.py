@@ -24,7 +24,7 @@ from sqlglot import exp
 
 from ..config import DBT_DIR, MARTS_DATASET
 from ..warehouse import MART_TABLES, Warehouse
-from .llm import LLMUnavailable, generate_json
+from .llm import LLMUnavailable, QuotaExhausted, generate_json
 
 ALLOWED_TABLES = frozenset(MART_TABLES)
 MAX_ROWS = 200
@@ -135,6 +135,7 @@ class AskResult:
     explanation: str
     data: pd.DataFrame | None
     error: str | None = None
+    quota_exhausted: bool = False
 
     @property
     def headline(self) -> str | None:
@@ -173,7 +174,8 @@ def ask(wh: Warehouse, question: str, account_id: str | None = None, llm=generat
     try:
         answer = llm(question, SQLAnswer, system)
     except LLMUnavailable as exc:
-        return AskResult(question, None, "", None, error=str(exc))
+        return AskResult(question, None, "", None, error=str(exc),
+                         quota_exhausted=isinstance(exc, QuotaExhausted))
     try:
         safe_sql, data = run_guarded(wh, answer.sql)
     except UnsafeSQL as exc:
@@ -206,17 +208,34 @@ def results_match(expected: pd.DataFrame, actual: pd.DataFrame) -> bool:
 
 
 def run_eval_set(wh: Warehouse, llm=generate_json) -> str:
+    """Score Ask-your-money on the question set. Stops early if the daily quota runs out,
+    and only scores questions Gemini actually answered."""
     cases = yaml.safe_load(EVAL_FILE.read_text(encoding="utf-8"))["questions"]
-    rows = []
+    rows, quota_hit = [], False
     for case in cases:
+        if quota_hit:
+            rows.append({"question": case["question"], "correct": "not run",
+                         "note": "skipped - Gemini daily limit"})
+            continue
         _, expected = run_guarded(wh, case["reference_sql"], read="duckdb")
         result = ask(wh, case["question"], case["account_id"], llm=llm)
         if result.error and "GEMINI_API_KEY" in result.error:
             return f"Can't run the eval set: {result.error}"
+        if result.quota_exhausted:
+            quota_hit = True
+            rows.append({"question": case["question"], "correct": "not run",
+                         "note": "Gemini daily limit reached"})
+            continue
         ok = result.data is not None and results_match(expected, result.data)
         rows.append({"question": case["question"], "correct": "yes" if ok else "no",
                      "note": result.error or ""})
     df = pd.DataFrame(rows)
-    score = (df.correct == "yes").mean()
-    return f"Ask-your-money accuracy: **{score:.0%}** ({len(df)} questions)\n\n" + \
-        df.to_markdown(index=False)
+    answered = df[df.correct != "not run"]
+    correct = int((answered.correct == "yes").sum())
+    table = df.to_markdown(index=False)
+    if len(answered) < len(df):
+        return (f"Ask-your-money: **incomplete** - {correct} of {len(answered)} answered "
+                f"questions correct; {len(df) - len(answered)} not run because Gemini's "
+                "free-tier daily limit was reached. Run `pfa eval-sql` again after it resets "
+                f"(8am UK).\n\n{table}")
+    return f"Ask-your-money accuracy: **{correct / len(df):.0%}** ({correct}/{len(df)} questions)\n\n{table}"

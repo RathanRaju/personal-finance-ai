@@ -101,7 +101,8 @@ spend_prev = balance[(balance.date_day <= pd.Timestamp(as_of - timedelta(days=30
 recurring = data["fct_recurring_payments"]
 active = recurring[recurring.is_active.astype(bool)]
 
-c1, c2, c3, c4 = st.columns(4)
+c1, c2 = st.columns(2)  # two rows of two, so the figures fit on narrow screens
+c3, c4 = st.columns(2)
 c1.metric("Balance now", gbp(facts.current_balance), border=True)
 if low:
     c2.metric(low.title, gbp(low.numbers[0]), border=True,

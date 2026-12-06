@@ -54,8 +54,8 @@ ground-truth labels the models never see. Full reports are in [`reports/`](repor
 | Isolation Forest (Python) | 23.2% precision and recall (top-k) | Unsupervised baseline - it finds "unusual", not "wrong"; combining it with the rules is next |
 | Weekly spend forecast | **TimesFM best weekly error (£107.93/week)**; 12-week total off by **13.2%** (TimesFM) and **10.2%** (ARIMA_PLUS) vs 20.6% for the best baseline | Backtest on the last 12 complete weeks, BigQuery ML vs five simple baselines ([report](reports/forecast_backtest_bigquery.md)) |
 | Balance reconciliation | 0 breaks | dbt test: the rebuilt end-of-day balance equals the bank's reported balance on every day |
-| Data quality | 57 dbt tests pass on DuckDB and BigQuery; 44 Python unit tests | CI runs the whole pipeline on every push |
-| Ask-your-money | _see [report](reports/ask_your_money_eval.md)_ | 10 questions with hand-written reference SQL; grow to 30, including ones it should refuse |
+| Data quality | 57 dbt tests pass on DuckDB and BigQuery; 46 Python unit tests | CI runs the whole pipeline on every push |
+| Ask-your-money | Full run pending ([report](reports/ask_your_money_eval.md)) | 10 questions scored against hand-written reference SQL. The first run hit the free tier's daily request limit after 2 questions (both correct) |
 
 ### Running on Google Cloud
 
@@ -204,7 +204,9 @@ reports/           evaluation and forecast reports
 ## Privacy and disclaimer
 
 All people, employers, landlords and clients are fictional and all data is synthetic.
-Never commit or send real bank statements through the free Gemini tier. This is a
+Never commit or send real bank statements through the free Gemini tier. The AI features
+use Gemini's free tier, which allows a limited number of requests per day; when that
+runs out, the app says so and falls back to its template wording. This is a
 budgeting tool and portfolio project, not regulated financial advice.
 
 MIT licence.

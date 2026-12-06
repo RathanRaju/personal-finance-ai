@@ -101,7 +101,7 @@ def _cmd_eval_sql(args: argparse.Namespace) -> None:
 
     result = run_eval_set(get_warehouse())
     print(result)
-    if result.startswith("Ask-your-money accuracy"):
+    if result.startswith("Ask-your-money"):
         REPORTS_DIR.mkdir(exist_ok=True)
         report = (f"# Ask-your-money evaluation\n\nGenerated {datetime.now():%Y-%m-%d %H:%M}. "
                   "Each question's answer is compared with a hand-written reference query "
