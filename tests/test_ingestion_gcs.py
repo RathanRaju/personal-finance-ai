@@ -131,7 +131,8 @@ def test_loads_via_cloud_storage_when_bucket_set(data_dir, fakes):
 
 
 def test_new_bucket_is_private_regional_and_expires_files(data_dir, fakes):
-    load_module.load_bigquery(data_dir, project="proj", location="europe-west2", bucket="b")
+    load_module.load_bigquery(data_dir, project="proj", location="europe-west2",
+                             bucket="proj-pfa-landing")
     bucket, location = FakeStorageClient.instances[0].created[0]
     assert location == "europe-west2"
     assert bucket.iam_configuration.uniform_bucket_level_access_enabled is True
@@ -145,3 +146,25 @@ def test_loads_directly_without_bucket(data_dir, fakes, monkeypatch):
     bq = FakeBigQueryClient.instances[0]
     assert FakeStorageClient.instances == []
     assert bq.from_uri == {} and len(bq.from_file) == len(load_module.SCHEMAS)
+
+
+@pytest.mark.parametrize("project,bucket,message", [
+    (None, None, "GCP_PROJECT_ID is empty"),
+    ("YOUR_PROJECT_ID", None, "placeholder"),
+    ("pfa-123", "YOUR_PROJECT_ID-pfa-landing", "placeholder"),
+    ("pfa-123", "Pfa_Landing!", "not a valid bucket name"),
+])
+def test_settings_mistakes_get_plain_messages(project, bucket, message):
+    from pfa.config import SetupError
+
+    with pytest.raises(SetupError, match=message):
+        load_module.check_gcp_settings(project, bucket)
+
+
+def test_cli_prints_setup_problem_without_traceback(monkeypatch, capsys):
+    from pfa import cli
+
+    monkeypatch.setenv("GCP_PROJECT_ID", "YOUR_PROJECT_ID")
+    with pytest.raises(SystemExit) as exit_info:
+        cli.main(["load", "--target", "bigquery"])
+    assert "Setup problem" in str(exit_info.value) and "placeholder" in str(exit_info.value)

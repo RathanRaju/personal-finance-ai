@@ -25,6 +25,10 @@ MARTS_DATASET = "pfa_marts"
 ML_DATASET = "pfa_ml"
 
 
+class SetupError(RuntimeError):
+    """A configuration problem the user can fix (shown as a one-line message, no traceback)."""
+
+
 @dataclass(frozen=True)
 class Settings:
     backend: str

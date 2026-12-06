@@ -1,6 +1,6 @@
 # Evaluation report
 
-Generated 2026-12-06 14:50 on the synthetic dataset. The rules were written alongside the generator, so treat high scores as proof the plumbing works - the real test is the false-positive list and real data.
+Generated 2026-12-06 15:39 on the synthetic dataset. The rules were written alongside the generator, so treat high scores as proof the plumbing works - the real test is the false-positive list and real data.
 
 ## Categorisation
 
@@ -36,15 +36,15 @@ False positives (worth reading - most are real but expected events):
 | transaction_date   | merchant_name   |   amount | anomaly_type        |
 |:-------------------|:----------------|---------:|:--------------------|
 | 2025-01-25         | Nando's         |   115.08 | unusual_large_spend |
-| 2025-01-26         | Amazon          |   135.35 | unusual_large_spend |
-| 2025-08-25         | Airbnb          |   638.93 | unusual_large_spend |
-| 2026-08-08         | Airbnb          |   510.38 | unusual_large_spend |
-| 2026-09-14         | ATG Tickets     |   117.3  | unusual_large_spend |
 | 2025-02-18         | Toby Carvery    |   154.6  | unusual_large_spend |
+| 2026-09-14         | ATG Tickets     |   117.3  | unusual_large_spend |
 | 2025-03-01         | Admiral         |   670.45 | unusual_large_spend |
-| 2025-06-09         | Jet2holidays    |  2023.2  | unusual_large_spend |
 | 2026-03-16         | Admiral         |   696.35 | unusual_large_spend |
 | 2026-05-31         | Next            |   144.89 | unusual_large_spend |
-| 2026-06-14         | Jet2holidays    |  1778.81 | unusual_large_spend |
-| 2025-01-31         | Trainline       |   116.87 | unusual_large_spend |
+| 2025-01-26         | Amazon          |   135.35 | unusual_large_spend |
 | 2026-01-18         | Trainline       |   119.22 | unusual_large_spend |
+| 2025-01-31         | Trainline       |   116.87 | unusual_large_spend |
+| 2026-08-08         | Airbnb          |   510.38 | unusual_large_spend |
+| 2025-08-25         | Airbnb          |   638.93 | unusual_large_spend |
+| 2026-06-14         | Jet2holidays    |  1778.81 | unusual_large_spend |
+| 2025-06-09         | Jet2holidays    |  2023.2  | unusual_large_spend |

@@ -1,6 +1,6 @@
 # Forecast backtest - weekly discretionary spend
 
-Generated 2026-12-06 14:50. Hold-out: last 12 complete weeks per account; averaged over 4 accounts. 'total error' = how far off the whole period's spend was (absolute).
+Generated 2026-12-06 15:39. Hold-out: last 12 complete weeks per account; averaged over 4 accounts. 'total error' = how far off the whole period's spend was (absolute).
 
 | model                  | MAE (£/week)   | MAPE   | total error   |
 |:-----------------------|:---------------|:-------|:--------------|

@@ -213,9 +213,14 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    from .config import SetupError
+
     args = build_parser().parse_args(argv)
     get_settings()  # loads .env early
-    args.func(args)
+    try:
+        args.func(args)
+    except SetupError as exc:
+        sys.exit(f"\nSetup problem: {exc}")
 
 
 if __name__ == "__main__":

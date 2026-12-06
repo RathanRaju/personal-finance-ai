@@ -16,10 +16,11 @@ keeps the ground truth away from the models by construction.
 
 from __future__ import annotations
 
+import re
 from datetime import date
 from pathlib import Path
 
-from ..config import DATA_DIR, EVAL_DATASET, RAW_DATASET, get_settings
+from ..config import DATA_DIR, EVAL_DATASET, RAW_DATASET, SetupError, get_settings
 
 # Column name -> BigQuery type. DuckDB types are mapped from these.
 SCHEMAS: dict[str, tuple[str, list[tuple[str, str]]]] = {
@@ -98,8 +99,11 @@ def ensure_bucket(storage_client, name: str, location: str):
     try:
         if bucket.exists():
             return bucket
+    except exceptions.BadRequest as exc:
+        raise SetupError(f"'{name}' is not a valid bucket name: use 3-63 lowercase letters, "
+                         "numbers and dashes, e.g. YOUR_PROJECT_ID-pfa-landing.") from exc
     except exceptions.Forbidden as exc:
-        raise RuntimeError(
+        raise SetupError(
             f"The bucket name '{name}' belongs to someone else (bucket names are global). "
             "Pick another GCS_BUCKET, e.g. YOUR_PROJECT_ID-pfa-landing.") from exc
     bucket.iam_configuration.uniform_bucket_level_access_enabled = True
@@ -108,7 +112,7 @@ def ensure_bucket(storage_client, name: str, location: str):
     try:
         return storage_client.create_bucket(bucket, location=location)
     except (exceptions.Forbidden, exceptions.BadRequest) as exc:
-        raise RuntimeError(
+        raise SetupError(
             "Could not create the Cloud Storage bucket. Cloud Storage needs billing on the "
             "project (the free trial counts) - the BigQuery sandbox alone doesn't include it. "
             f"Leave GCS_BUCKET empty to load straight into BigQuery instead.\nDetails: {exc}"
@@ -132,6 +136,22 @@ def upload_to_gcs(data_dir: Path, bucket_name: str, project: str, location: str,
 
 
 # -------------------------------------------------------------------------- BigQuery
+_BUCKET_NAME = re.compile(r"^[a-z0-9][a-z0-9_-]{1,61}[a-z0-9]$")
+
+
+def check_gcp_settings(project: str | None, bucket: str | None) -> None:
+    """Fail fast, in plain English, on the usual .env mistakes."""
+    if not project:
+        raise SetupError("GCP_PROJECT_ID is empty in .env - add your Google Cloud project id.")
+    for name, value in (("GCP_PROJECT_ID", project), ("GCS_BUCKET", bucket)):
+        if value and "YOUR_PROJECT_ID" in value.upper():
+            raise SetupError(f"{name} in .env still contains the placeholder YOUR_PROJECT_ID - "
+                             "replace it with your real project id (e.g. pfa-project-123456).")
+    if bucket and not _BUCKET_NAME.match(bucket):
+        raise SetupError(f"GCS_BUCKET '{bucket}' is not a valid bucket name: use 3-63 lowercase "
+                         "letters, numbers and dashes.")
+
+
 def load_bigquery(data_dir: Path = DATA_DIR, project: str | None = None,
                   location: str | None = None, bucket: str | None = None) -> dict[str, int]:
     """Load the CSVs into BigQuery: via Cloud Storage when a bucket is set, else directly."""
@@ -141,8 +161,7 @@ def load_bigquery(data_dir: Path = DATA_DIR, project: str | None = None,
     project = project or settings.gcp_project
     location = location or settings.bq_location
     bucket = bucket or settings.gcs_bucket
-    if not project:
-        raise ValueError("Set GCP_PROJECT_ID in .env (your Google Cloud project id).")
+    check_gcp_settings(project, bucket)
 
     uris: dict[str, str] = {}
     if bucket:
