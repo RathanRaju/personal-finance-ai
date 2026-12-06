@@ -94,10 +94,20 @@ def _cmd_ask(args: argparse.Namespace) -> None:
 
 
 def _cmd_eval_sql(args: argparse.Namespace) -> None:
+    from datetime import datetime
+
     from .ai.text_to_sql import run_eval_set
     from .warehouse import get_warehouse
 
-    print(run_eval_set(get_warehouse()))
+    result = run_eval_set(get_warehouse())
+    print(result)
+    if result.startswith("Ask-your-money accuracy"):
+        REPORTS_DIR.mkdir(exist_ok=True)
+        report = (f"# Ask-your-money evaluation\n\nGenerated {datetime.now():%Y-%m-%d %H:%M}. "
+                  "Each question's answer is compared with a hand-written reference query "
+                  "(within 1%).\n\n" + result + "\n")
+        (REPORTS_DIR / "ask_your_money_eval.md").write_text(report, encoding="utf-8")
+        print(f"\nSaved to {REPORTS_DIR / 'ask_your_money_eval.md'}")
 
 
 def _cmd_snapshot(args: argparse.Namespace) -> None:

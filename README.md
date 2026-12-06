@@ -11,7 +11,7 @@ ARIMA_PLUS), dbt, Gemini and Streamlit. Runs end to end for **£0**: locally on 
 in the BigQuery sandbox with no card, or with a Cloud Storage landing zone on the
 free trial.
 
-> Live demo: _add your Streamlit link here_ · Demo video: _add link_ · Synthetic data only
+> **Live demo:** [personal-finance-ai-rathan.streamlit.app](https://personal-finance-ai-rathan.streamlit.app) · Synthetic data only · Budgeting help, not financial advice
 
 ---
 
@@ -42,18 +42,28 @@ flowchart LR
     E -. scored .-> J
 ```
 
-## Results (v0.1, synthetic data)
+## Results
 
-Numbers below come straight from `reports/` and are regenerated on every CI run.
+Measured on the synthetic dataset (4 personas, 24 months, 6,782 transactions) against
+ground-truth labels the models never see. Full reports are in [`reports/`](reports/).
 
 | What | Result | Notes |
 |---|---|---|
-| Rule-based categorisation coverage | **92.4%** of transactions | The other 7.6% are local merchants the rules don't know - the job of `pfa categorise-merchants` |
-| Anomaly rules (dbt) | **81.2% precision, 100% recall** on 56 injected anomalies | The rules were written alongside the generator, so read the false-positive list: holidays and insurance renewals, which is where an LLM explanation helps |
-| Isolation Forest (top-k) | 21.4% precision / recall | Baseline for the ML track - it finds "unusual", not "wrong" |
-| Weekly spend forecast, best baseline | **£110/week MAE**, 20.6% error on the 12-week total | Median of the last 8 weeks. TimesFM and ARIMA_PLUS have to beat this (`pfa forecast --engine bigquery`) |
-| Balance reconciliation | 0 breaks | dbt test: rebuilt end-of-day balance equals the bank's reported balance every day |
-| Ask-your-money | _run `pfa eval-sql`_ | 10-question test set with reference SQL; grow it to 30 |
+| Categorisation | **100% coverage, 99.6% accurate** | Rules handle 92.4% of transactions (100% accurate); Gemini categorises the remaining local merchants at 95.3% accuracy, cached so each merchant is asked about once |
+| Anomaly rules (SQL in dbt) | **81.2% precision, 100% recall** on 56 injected anomalies | The rules were written alongside the generator, so the useful part is the false-positive list: holidays and insurance renewals, which is where context and explanation matter |
+| Isolation Forest (Python) | 23.2% precision and recall (top-k) | Unsupervised baseline - it finds "unusual", not "wrong"; combining it with the rules is next |
+| Weekly spend forecast | **TimesFM best weekly error (£107.93/week)**; 12-week total off by **13.2%** (TimesFM) and **10.2%** (ARIMA_PLUS) vs 20.6% for the best baseline | Backtest on the last 12 complete weeks, BigQuery ML vs five simple baselines ([report](reports/forecast_backtest_bigquery.md)) |
+| Balance reconciliation | 0 breaks | dbt test: the rebuilt end-of-day balance equals the bank's reported balance on every day |
+| Data quality | 57 dbt tests pass on DuckDB and BigQuery; 44 Python unit tests | CI runs the whole pipeline on every push |
+| Ask-your-money | _see [report](reports/ask_your_money_eval.md)_ | 10 questions with hand-written reference SQL; grow to 30, including ones it should refuse |
+
+### Running on Google Cloud
+
+`uv run pfa pipeline --target bigquery` lands the raw CSVs in a Cloud Storage bucket
+(`raw/` and `eval/` zones, dated `load_date=` folders), loads them into BigQuery,
+builds the dbt models and tests there, and `uv run pfa forecast --engine bigquery`
+trains ARIMA_PLUS and calls TimesFM (`AI.FORECAST`) in BigQuery ML. Setup takes about
+20 minutes: [docs/no-card-setup.md](docs/no-card-setup.md).
 
 ## Quick start (free, about 5 minutes)
 
@@ -180,14 +190,16 @@ reports/           evaluation and forecast reports
 - [x] Loader (DuckDB, BigQuery, Cloud Storage landing zone)
 - [x] dbt star schema, 57 tests, balance reconciliation
 - [x] Rule-based anomaly flags with reasons + evaluation
-- [x] Forecast backtest framework and baselines
+- [x] Forecast backtest framework and five baselines
 - [x] Facts, guarded Gemini insights, text-to-SQL with a SQL guard
 - [x] Streamlit app (works on DuckDB, BigQuery or a Parquet snapshot)
-- [ ] Run `pfa categorise-merchants` with a Gemini key and commit the cache
-- [ ] Compare TimesFM and ARIMA_PLUS with the baselines in BigQuery
+- [x] Gemini categorisation of unknown merchants, cached in git (100% coverage)
+- [x] TimesFM and ARIMA_PLUS compared with the baselines in BigQuery
+- [x] Cloud Storage landing zone in front of BigQuery
+- [x] Public demo on Streamlit Community Cloud
 - [ ] Combine rules + model for anomaly detection
 - [ ] Grow the Ask-your-money test set to 30 questions, including ones it should refuse
-- [ ] Publish the demo, record a 2-minute walkthrough, write it up on LinkedIn
+- [ ] Record a 2-minute walkthrough and write it up on LinkedIn
 
 ## Privacy and disclaimer
 
