@@ -96,3 +96,5 @@ def test_categorise_appends_only_valid_answers(snapshot_wh, tmp_path, monkeypatc
     added = categorise_module.categorise_unknown_merchants(limit=2, wh=snapshot_wh, llm=stub)
     assert added == 1
     assert keys[0] in cache.read_text() and "Bad" not in cache.read_text()
+    # One kind of line ending only, or `dbt seed` on DuckDB can't read the file.
+    assert b"\r" not in cache.read_bytes()

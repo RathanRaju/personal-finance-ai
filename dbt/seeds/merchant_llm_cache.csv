@@ -1,1 +1,27 @@
 merchant_key,merchant_name,category,confidence,model,classified_at
+THE OLD FORGE LONDON,The Old Forge,Eating out,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+THE BEAR BOOK,The Bear & Book,Eating out,0.85,gemini-3.5-flash,2026-12-06T16:00:40Z
+THE FOUNDRY BAR MANCHESTER,The Foundry Bar,Eating out,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+OLD SCHOOL BARBERS,Old School Barbers,Personal care,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+BRUNSWICK SMOKEHOUSE,Brunswick Smokehouse,Eating out,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+KIRKSTALL FISH BAR,Kirkstall Fish Bar,Takeaways,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+LITTLE ACORNS NURSERY,Little Acorns Nursery,Childcare & education,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+LEEDS SWIM SCHOOL,Leeds Swim School,Childcare & education,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+HUBSPACE COWORKING,Hubspace Coworking,Work expenses,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+PINNACLE LETTINGS LTD RENT,Pinnacle Lettings,Housing,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+FIGTREE ACCOUNTANTS,Figtree Accountants,Work expenses,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+FADE STUDIO MANCHESTER,Fade Studio,Personal care,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+CAMPUS LIVING BRISTOL,Campus Living Bristol,Housing,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+CAMDEN LETTINGS LTD,Camden Lettings,Housing,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+SAKURA RAMEN HOUSE,Sakura Ramen House,Eating out,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+THE COPPER KETTLE MANCHESTER,The Copper Kettle,Eating out,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+STOKES CROFT KITCHEN,Stokes Croft Kitchen,Eating out,0.95,gemini-3.5-flash,2026-12-06T16:00:40Z
+NORTHWIND STUDIO LTD INV,Northwind Studio Ltd,Freelance income,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+ORBITAL FOODS LTD PAYMENT,Orbital Foods Ltd,Salary,0.85,gemini-3.5-flash,2026-12-06T16:00:40Z
+FROM MUM,From Mum,Transfers,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+KESTREL DIGITAL LTD,Kestrel Digital Ltd,Freelance income,0.85,gemini-3.5-flash,2026-12-06T16:00:40Z
+BLUE HARBOUR MEDIA,Blue Harbour Media,Freelance income,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+FROM MUM POCKET MONEY X,From Mum,Transfers,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+ROUNDHAY FUN FARM,Roundhay Fun Farm,Entertainment,0.9,gemini-3.5-flash,2026-12-06T16:00:40Z
+PAYPAL GLOBALDEALZ,PayPal GlobalDealz,Shopping,0.85,gemini-3.5-flash,2026-12-06T16:00:40Z
+ONLINE STORE VLN LTD,Online Store VLN,Shopping,0.8,gemini-3.5-flash,2026-12-06T16:00:42Z

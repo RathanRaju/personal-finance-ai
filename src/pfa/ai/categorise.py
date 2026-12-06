@@ -81,8 +81,14 @@ def categorise_unknown_merchants(limit: int = 50, batch_size: int = 25, wh: Ware
                 })
                 wanted.discard(item.merchant_key)
 
+    # Plain "\n" line endings: the csv module defaults to "\r\n", and a seed file with
+    # mixed endings makes DuckDB's CSV sniffer fail during `dbt seed`.
+    existing = LLM_CACHE_SEED.read_bytes() if LLM_CACHE_SEED.exists() else b""
     with LLM_CACHE_SEED.open("a", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=["merchant_key", "merchant_name", "category",
-                                                    "confidence", "model", "classified_at"])
+        if existing and not existing.endswith(b"\n"):
+            handle.write("\n")
+        writer = csv.DictWriter(handle, lineterminator="\n",
+                                fieldnames=["merchant_key", "merchant_name", "category",
+                                            "confidence", "model", "classified_at"])
         writer.writerows(rows)
     return len(rows)
